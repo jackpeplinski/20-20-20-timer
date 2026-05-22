@@ -47,6 +47,17 @@ export function stopRestTone(): void {
   audio.currentTime = 0
 }
 
+export function pauseRestTone(): void {
+  if (!audio) return
+  audio.pause()
+}
+
+export function resumeRestTone(): void {
+  if (!audio) return
+  audio.volume = currentVolume
+  void audio.play().catch(() => {})
+}
+
 // Two slightly detuned sine oscillators with an exponential decay envelope —
 // gives a soft, bell-like tone instead of a harsh beep.
 export function playChime(): void {

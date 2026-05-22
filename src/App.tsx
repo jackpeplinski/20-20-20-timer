@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
-import { startRestTone, stopRestTone, setVolume } from './sound'
+import {
+  startRestTone,
+  stopRestTone,
+  pauseRestTone,
+  resumeRestTone,
+  setVolume,
+} from './sound'
 
 const VOLUME_KEY = 'timer-volume'
 const DEFAULT_VOLUME = 0.75
@@ -149,6 +155,10 @@ function App() {
 
   function handlePauseToggle() {
     if (phase === 'idle') return
+    if (phase === 'rest') {
+      if (isPaused) resumeRestTone()
+      else pauseRestTone()
+    }
     setIsPaused((p) => !p)
   }
 

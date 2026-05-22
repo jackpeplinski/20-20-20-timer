@@ -4,17 +4,28 @@ import { render, screen, act, cleanup, fireEvent } from '@testing-library/react'
 vi.mock('./sound', () => ({
   startRestTone: vi.fn(),
   stopRestTone: vi.fn(),
+  pauseRestTone: vi.fn(),
+  resumeRestTone: vi.fn(),
   playChime: vi.fn(),
   setVolume: vi.fn(),
 }))
 
 import App, { WORK_SECONDS, REST_SECONDS } from './App'
-import { startRestTone, stopRestTone, playChime, setVolume } from './sound'
+import {
+  startRestTone,
+  stopRestTone,
+  pauseRestTone,
+  resumeRestTone,
+  playChime,
+  setVolume,
+} from './sound'
 
 beforeEach(() => {
   vi.useFakeTimers()
   vi.mocked(startRestTone).mockClear()
   vi.mocked(stopRestTone).mockClear()
+  vi.mocked(pauseRestTone).mockClear()
+  vi.mocked(resumeRestTone).mockClear()
   vi.mocked(playChime).mockClear()
   vi.mocked(setVolume).mockClear()
   localStorage.clear()
@@ -301,5 +312,18 @@ describe('20-20-20 Timer', () => {
     const firstCell = cells[0] as HTMLButtonElement
     expect(firstCell.title).toMatch(/12:00 AM/)
     expect(firstCell.title).toMatch(/12:20 AM/)
+  })
+
+  it('pause during rest pauses the wave sound and resume restarts it', async () => {
+    render(<App />)
+    clickButton(/^start$/i)
+    await tick(WORK_SECONDS * 1000)
+    expect(startRestTone).toHaveBeenCalledTimes(1)
+
+    clickButton(/pause/i)
+    expect(pauseRestTone).toHaveBeenCalledTimes(1)
+
+    clickButton(/resume/i)
+    expect(resumeRestTone).toHaveBeenCalledTimes(1)
   })
 })
