@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import './App.css'
 import {
   startRestTone,
@@ -279,8 +279,47 @@ function App() {
   const displaySeconds = phase === 'idle' ? WORK_SECONDS : secondsLeft
   const currentBlock = blockIndex(now)
 
+  const [waves, setWaves] = useState<
+    { id: number; left: number; size: number; duration: number }[]
+  >([])
+  const waveId = useRef(0)
+
+  const spawnWave = useCallback(() => {
+    const id = waveId.current++
+    const left = Math.random() * 100
+    const size = 1.2 + Math.random() * 1.8
+    const duration = 2 + Math.random() * 2
+    setWaves((w) => [...w, { id, left, size, duration }])
+    setTimeout(() => {
+      setWaves((w) => w.filter((x) => x.id !== id))
+    }, duration * 1000)
+  }, [])
+
+  useEffect(() => {
+    if (phase !== 'rest') return
+    const id = setInterval(spawnWave, 400)
+    return () => clearInterval(id)
+  }, [phase, spawnWave])
+
   return (
     <main className={`app phase-${phase}`}>
+      {waves.length > 0 && (
+        <div className="wave-container" aria-hidden="true">
+          {waves.map((w) => (
+            <span
+              key={w.id}
+              className="wave-emoji"
+              style={{
+                left: `${w.left}%`,
+                fontSize: `${w.size}rem`,
+                animationDuration: `${w.duration}s`,
+              }}
+            >
+              🌊
+            </span>
+          ))}
+        </div>
+      )}
       <div className="header-row">
         <h1>20-20-20 Timer</h1>
         <button

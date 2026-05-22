@@ -7,6 +7,40 @@
   align-items: center;
   gap: 20px;
   text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.wave-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.wave-emoji {
+  position: absolute;
+  bottom: -3rem;
+  animation: wave-rise linear forwards;
+  opacity: 0;
+}
+
+@keyframes wave-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(0) rotate(0deg);
+  }
+  10% {
+    opacity: 0.8;
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-100vh) rotate(20deg);
+  }
 }
 
 .app h1 {
