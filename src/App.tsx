@@ -98,6 +98,9 @@ function App() {
   const [phase, setPhase] = useState<Phase>('idle')
   const [secondsLeft, setSecondsLeft] = useState<number>(0)
   const [isPaused, setIsPaused] = useState<boolean>(false)
+  // When work ends we start the sound immediately but hold the rest countdown
+  // until the user clicks "Start eye break".
+  const [awaitingBreak, setAwaitingBreak] = useState<boolean>(false)
   const [taskInput, setTaskInput] = useState<string>('')
   const [tasks, setTasks] = useState<TaskItem[]>([])
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -122,7 +125,7 @@ function App() {
   }, [secondsLeft])
 
   useEffect(() => {
-    if (phase === 'idle' || isPaused) return
+    if (phase === 'idle' || isPaused || awaitingBreak) return
     const id = setInterval(() => {
       const current = secondsRef.current
       if (current > 1) {
@@ -134,6 +137,7 @@ function App() {
         secondsRef.current = REST_SECONDS
         setSecondsLeft(REST_SECONDS)
         setPhase('rest')
+        setAwaitingBreak(true)
         startRestTone()
       } else {
         // Rest complete — end silently and return to idle. User marks the cell
@@ -145,12 +149,17 @@ function App() {
       }
     }, 1000)
     return () => clearInterval(id)
-  }, [phase, isPaused])
+  }, [phase, isPaused, awaitingBreak])
 
   function handleStart() {
     setPhase('work')
     setSecondsLeft(WORK_SECONDS)
     setIsPaused(false)
+    setAwaitingBreak(false)
+  }
+
+  function handleStartEyeBreak() {
+    setAwaitingBreak(false)
   }
 
   function handlePauseToggle() {
@@ -168,6 +177,7 @@ function App() {
       setSecondsLeft(REST_SECONDS)
       setPhase('rest')
       setIsPaused(false)
+      setAwaitingBreak(true)
       startRestTone()
     } else if (phase === 'rest') {
       stopRestTone()
@@ -175,6 +185,7 @@ function App() {
       setSecondsLeft(0)
       setPhase('idle')
       setIsPaused(false)
+      setAwaitingBreak(false)
     }
   }
 
@@ -197,6 +208,7 @@ function App() {
     setPhase('idle')
     setSecondsLeft(0)
     setIsPaused(false)
+    setAwaitingBreak(false)
   }
 
   function handleAddTask(e: React.FormEvent) {
@@ -272,6 +284,8 @@ function App() {
     phaseLabel = 'Ready'
   } else if (phase === 'work') {
     phaseLabel = 'Working'
+  } else if (awaitingBreak) {
+    phaseLabel = 'Time for an eye break'
   } else {
     phaseLabel = 'Rest — look 20 ft away'
   }
@@ -360,7 +374,17 @@ function App() {
             Start
           </button>
         )}
-        {phase !== 'idle' && (
+        {phase === 'rest' && awaitingBreak && (
+          <>
+            <button type="button" onClick={handleStartEyeBreak}>
+              Start eye break
+            </button>
+            <button type="button" onClick={handleCancel}>
+              Cancel
+            </button>
+          </>
+        )}
+        {phase !== 'idle' && !(phase === 'rest' && awaitingBreak) && (
           <>
             <button type="button" onClick={handlePauseToggle}>
               {isPaused ? 'Resume' : 'Pause'}
