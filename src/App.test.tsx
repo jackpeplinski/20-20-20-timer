@@ -106,20 +106,43 @@ describe('20-20-20 Timer', () => {
     expect(getTimerDisplay()).toHaveTextContent('20:00')
   })
 
-  it('skip jumps from work to rest immediately', async () => {
+  it('skip jumps from work to the eye-break prompt and starts the sound', async () => {
     render(<App />)
     clickButton(/^start$/i)
     await tick(5000)
     clickButton(/skip/i)
-    expect(screen.getByText(/Rest — look 20 ft away/)).toBeInTheDocument()
+    expect(screen.getByText(/Time for an eye break/)).toBeInTheDocument()
     expect(getTimerDisplay()).toHaveTextContent('00:20')
     expect(startRestTone).toHaveBeenCalledTimes(1)
+    expect(
+      screen.getByRole('button', { name: /start eye break/i }),
+    ).toBeInTheDocument()
+  })
+
+  it('holds the rest countdown until Start eye break is clicked', async () => {
+    render(<App />)
+    clickButton(/^start$/i)
+    await tick(WORK_SECONDS * 1000)
+    // Sound starts immediately, but the countdown waits.
+    expect(screen.getByText(/Time for an eye break/)).toBeInTheDocument()
+    expect(startRestTone).toHaveBeenCalledTimes(1)
+    expect(getTimerDisplay()).toHaveTextContent('00:20')
+
+    await tick(5000)
+    // Still frozen at 20s — no countdown yet.
+    expect(getTimerDisplay()).toHaveTextContent('00:20')
+
+    clickButton(/start eye break/i)
+    expect(screen.getByText(/Rest — look 20 ft away/)).toBeInTheDocument()
+    await tick(5000)
+    expect(getTimerDisplay()).toHaveTextContent('00:15')
   })
 
   it('rest ends silently and returns to idle — no chime, no buttons', async () => {
     render(<App />)
     clickButton(/^start$/i)
     await tick(WORK_SECONDS * 1000)
+    clickButton(/start eye break/i)
     expect(screen.getByText(/Rest — look 20 ft away/)).toBeInTheDocument()
 
     await tick(REST_SECONDS * 1000)
@@ -257,6 +280,7 @@ describe('20-20-20 Timer', () => {
     render(<App />)
     clickButton(/^start$/i)
     await tick(WORK_SECONDS * 1000)
+    clickButton(/start eye break/i)
     expect(getTimerDisplay()).toHaveTextContent('00:20')
     expect(startRestTone).toHaveBeenCalledTimes(1)
 
@@ -318,6 +342,7 @@ describe('20-20-20 Timer', () => {
     render(<App />)
     clickButton(/^start$/i)
     await tick(WORK_SECONDS * 1000)
+    clickButton(/start eye break/i)
     expect(startRestTone).toHaveBeenCalledTimes(1)
 
     clickButton(/pause/i)
