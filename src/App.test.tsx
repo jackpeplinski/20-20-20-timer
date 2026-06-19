@@ -8,6 +8,7 @@ vi.mock('./sound', () => ({
   resumeRestTone: vi.fn(),
   playChime: vi.fn(),
   setVolume: vi.fn(),
+  setMuted: vi.fn(),
 }))
 
 import App, { WORK_SECONDS, REST_SECONDS } from './App'
@@ -18,6 +19,7 @@ import {
   resumeRestTone,
   playChime,
   setVolume,
+  setMuted,
 } from './sound'
 
 beforeEach(() => {
@@ -28,6 +30,7 @@ beforeEach(() => {
   vi.mocked(resumeRestTone).mockClear()
   vi.mocked(playChime).mockClear()
   vi.mocked(setVolume).mockClear()
+  vi.mocked(setMuted).mockClear()
   localStorage.clear()
 })
 
@@ -136,6 +139,20 @@ describe('20-20-20 Timer', () => {
     expect(screen.getByText(/Rest — look 20 ft away/)).toBeInTheDocument()
     await tick(5000)
     expect(getTimerDisplay()).toHaveTextContent('00:15')
+  })
+
+  it('mute button on the eye-break prompt toggles audio mute', async () => {
+    render(<App />)
+    clickButton(/^start$/i)
+    await tick(WORK_SECONDS * 1000)
+    // On the eye-break prompt, Mute is available.
+    expect(screen.getByText(/Time for an eye break/)).toBeInTheDocument()
+
+    clickButton(/^mute$/i)
+    expect(setMuted).toHaveBeenLastCalledWith(true)
+
+    clickButton(/^unmute$/i)
+    expect(setMuted).toHaveBeenLastCalledWith(false)
   })
 
   it('rest ends silently and returns to idle — no chime, no buttons', async () => {

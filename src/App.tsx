@@ -6,6 +6,7 @@ import {
   pauseRestTone,
   resumeRestTone,
   setVolume,
+  setMuted,
 } from './sound'
 
 const VOLUME_KEY = 'timer-volume'
@@ -101,6 +102,7 @@ function App() {
   // When work ends we start the sound immediately but hold the rest countdown
   // until the user clicks "Start eye break".
   const [awaitingBreak, setAwaitingBreak] = useState<boolean>(false)
+  const [muted, setMutedState] = useState<boolean>(false)
   const [taskInput, setTaskInput] = useState<string>('')
   const [tasks, setTasks] = useState<TaskItem[]>([])
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -156,10 +158,20 @@ function App() {
     setSecondsLeft(WORK_SECONDS)
     setIsPaused(false)
     setAwaitingBreak(false)
+    setMutedState(false)
+    setMuted(false)
   }
 
   function handleStartEyeBreak() {
     setAwaitingBreak(false)
+  }
+
+  function handleToggleMute() {
+    setMutedState((m) => {
+      const next = !m
+      setMuted(next)
+      return next
+    })
   }
 
   function handlePauseToggle() {
@@ -378,6 +390,9 @@ function App() {
           <>
             <button type="button" onClick={handleStartEyeBreak}>
               Start eye break
+            </button>
+            <button type="button" onClick={handleToggleMute}>
+              {muted ? 'Unmute' : 'Mute'}
             </button>
             <button type="button" onClick={handleCancel}>
               Cancel

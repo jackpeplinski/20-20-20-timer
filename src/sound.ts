@@ -22,6 +22,7 @@ function getAudio(): HTMLAudioElement {
   if (!audio) {
     audio = new Audio(`${import.meta.env.BASE_URL}ocean-waves.mp3`)
     audio.preload = 'none'
+    audio.loop = true
   }
   return audio
 }
@@ -29,6 +30,10 @@ function getAudio(): HTMLAudioElement {
 export function setVolume(v: number): void {
   currentVolume = Math.max(0, Math.min(1, v))
   if (audio) audio.volume = currentVolume
+}
+
+export function setMuted(muted: boolean): void {
+  if (audio) audio.muted = muted
 }
 
 export function startRestTone(): void {
